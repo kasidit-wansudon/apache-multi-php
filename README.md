@@ -1,0 +1,87 @@
+# 🏭 OWAY — Apache Multi-PHP Demo
+
+จำลอง RedHat server: รัน **Zend 2 (PHP 7.4)** กับ **Laravel (PHP 8.4)** บน Apache ตัวเดียวกัน ใช้ **MySQL 5.7 ร่วมกัน**
+
+## สถาปัตยกรรม
+
+```
+                    Apache (:80)
+                    ┌──────────┐
+                    │          │
+    zend2.localhost │          │ laravel.localhost
+          ┌────────┤          ├────────┐
+          │        └──────────┘        │
+          ▼                            ▼
+    ┌──────────┐                ┌──────────┐
+    │ PHP-FPM  │                │ PHP-FPM  │
+    │   7.4    │                │   8.4    │
+    │ (Zend 2) │                │(Laravel) │
+    └────┬─────┘                └────┬─────┘
+         │                           │
+         └───────────┬───────────────┘
+                     ▼
+              ┌──────────────┐
+              │  MySQL 5.7   │
+              │ (mex_sellin) │
+              └──────────────┘
+```
+
+## เริ่มต้น
+
+```bash
+# 1. เข้าโฟลเดอร์
+cd apache-multi-php
+
+# 2. เพิ่ม domain ใน /etc/hosts
+echo "127.0.0.1 zend2.localhost laravel.localhost" | sudo tee -a /etc/hosts
+
+# 3. Docker ขึ้น!
+docker-compose up -d
+
+# 4. รอสักครู่แล้วเช็ค
+docker-compose ps
+```
+
+## ทดสอบ
+
+| URL | คาดหวัง |
+|-----|---------|
+| http://zend2.localhost | PHP **7.4** + MySQL 5.7 connected |
+| http://laravel.localhost | PHP **8.4** + MySQL 5.7 connected |
+| http://localhost:8888 | phpMyAdmin |
+
+## Services ทั้งหมด
+
+| Service | Port | หน้าที่ |
+|---------|------|---------|
+| Apache | 80 | Reverse Proxy แยก PHP ตาม domain |
+| PHP-FPM 7.4 | 9000 (internal) | สำหรับ Zend 2 |
+| PHP-FPM 8.4 | 9000 (internal) | สำหรับ Laravel |
+| MySQL 5.7 | 3306 | DB ร่วมกัน |
+| phpMyAdmin | 8888 | จัดการ DB |
+
+## ย้ายไป RedHat Server จริง
+
+Config เหมือนกันเลย แค่เปลี่ยน:
+
+```apache
+# จาก (Docker)
+SetHandler "proxy:fcgi://php74:9000"
+SetHandler "proxy:fcgi://php84:9000"
+
+# เป็น (RedHat + Remi)
+SetHandler "proxy:unix:/var/opt/remi/php74/run/php-fpm/www.sock|fcgi://localhost"
+SetHandler "proxy:unix:/var/opt/remi/php84/run/php-fpm/www.sock|fcgi://localhost"
+```
+
+และเปลี่ยน ServerName เป็น domain จริง
+
+## หยุด / ลบ
+
+```bash
+# หยุด
+docker-compose down
+
+# หยุด + ลบข้อมูล MySQL
+docker-compose down -v
+```

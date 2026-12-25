@@ -1,10 +1,10 @@
 <?php
 /**
  * จำลอง Zend 2 app — แสดง PHP version + ทดสอบ MySQL connection
- * บน server จริง: ตรงนี้จะเป็นโปรเจค mex_sellin
+ * บน server จริง: ตรงนี้จะเป็นโปรเจค demo_db
  */
 
-echo "<h1>🏭 OWAY — Zend 2 (PHP " . PHP_VERSION . ")</h1>";
+echo "<h1>🏭 Zend 2 (PHP " . PHP_VERSION . ")</h1>";
 echo "<hr>";
 
 // แสดง PHP info
@@ -20,9 +20,9 @@ echo "</table>";
 echo "<h2>MySQL Connection</h2>";
 try {
     $pdo = new PDO(
-        'mysql:host=mysql;port=3306;dbname=mex_sellin;charset=utf8mb4',
-        'oway',
-        'oway_secret'
+        'mysql:host=mysql;port=3306;dbname=demo_db;charset=utf8mb4',
+        'demo',
+        'demo_secret'
     );
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
@@ -33,7 +33,7 @@ try {
     echo "<table border='1' cellpadding='8' style='border-collapse:collapse'>";
     echo "<tr><td><b>MySQL Version</b></td><td>" . $row['ver'] . "</td></tr>";
     echo "<tr><td><b>Server Time</b></td><td>" . $row['now_time'] . "</td></tr>";
-    echo "<tr><td><b>Database</b></td><td>mex_sellin</td></tr>";
+    echo "<tr><td><b>Database</b></td><td>demo_db</td></tr>";
     echo "</table>";
 
     // แสดงตารางทั้งหมด

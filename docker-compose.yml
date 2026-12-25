@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════
-#  OWAY — Apache Multi-PHP Demo
+#  Apache Multi-PHP Demo
 #  จำลอง RedHat server: Apache + PHP-FPM 7.4 + PHP-FPM 8.4 + MySQL 5.7
 #  สั่ง: docker-compose up -d
 # ═══════════════════════════════════════════════════════════════
@@ -10,14 +10,14 @@ services:
   mysql:
     image: mysql:5.7
     platform: linux/amd64              # ← จำเป็นสำหรับ Apple Silicon (M1/M2/M3)
-    container_name: oway-mysql
+    container_name: demo-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root_secret
-      MYSQL_DATABASE: mex_sellin
-      MYSQL_USER: oway
-      MYSQL_PASSWORD: oway_secret
+      MYSQL_DATABASE: demo_db
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: demo_secret
     ports:
-      - "3307:3306"                      # ← ใช้ 3307 เพราะ 3306 ถูก mysql57 ใช้อยู่
+      - "127.0.0.1:3307:3306"                      # ← ใช้ 3307 เพราะ 3306 ถูก mysql57 ใช้อยู่
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d
@@ -30,21 +30,24 @@ services:
   # ─── phpMyAdmin (ใช้จัดการ DB ที่คุ้นเคย) ───
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: oway-phpmyadmin
+    container_name: demo-phpmyadmin
     environment:
       PMA_HOST: mysql
-      PMA_USER: oway
-      PMA_PASSWORD: oway_secret
+      PMA_USER: demo
+      PMA_PASSWORD: demo_secret
     ports:
-      - "9888:80"                        # ← ใช้ 9888 เพราะ 8888 ถูก pgadmin ใช้อยู่
+      - "127.0.0.1:9888:80"                        # ← ใช้ 9888 เพราะ 8888 ถูก pgadmin ใช้อยู่
     depends_on:
       - mysql
     restart: unless-stopped
 
   # ─── PHP-FPM 7.4 (สำหรับ Zend 2) ───
   php74:
-    image: php:7.4-fpm
-    container_name: oway-php74
+    build:
+      context: ./php
+      args:
+        PHP_VERSION: "7.4"
+    container_name: demo-php74
     volumes:
       - ./zend2-app:/var/www/zend2
     working_dir: /var/www/zend2
@@ -52,8 +55,11 @@ services:
 
   # ─── PHP-FPM 8.4 (สำหรับ Laravel) ───
   php84:
-    image: php:8.4-fpm
-    container_name: oway-php84
+    build:
+      context: ./php
+      args:
+        PHP_VERSION: "8.4"
+    container_name: demo-php84
     volumes:
       - ./laravel-app:/var/www/laravel
     working_dir: /var/www/laravel
@@ -62,9 +68,9 @@ services:
   # ─── Apache (Reverse Proxy แยก PHP version ตาม domain) ───
   apache:
     image: httpd:2.4
-    container_name: oway-apache
+    container_name: demo-apache
     ports:
-      - "9080:80"                       # ← ใช้ 9080 เพราะ 80/8080 ถูกใช้อยู่
+      - "127.0.0.1:9080:80"                       # ← ใช้ 9080 เพราะ 80/8080 ถูกใช้อยู่
     volumes:
       - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf
       - ./apache/conf.d:/usr/local/apache2/conf/extra/sites

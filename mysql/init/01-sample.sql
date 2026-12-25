@@ -21,13 +21,13 @@ CREATE TABLE IF NOT EXISTS products (
 
 -- ข้อมูลตัวอย่าง
 INSERT INTO users (username, email) VALUES
-('admin', 'admin@oway.com'),
-('staff1', 'staff1@oway.com'),
-('staff2', 'staff2@oway.com');
+('admin', 'admin@example.com'),
+('staff1', 'staff1@example.com'),
+('staff2', 'staff2@example.com');
 
 INSERT INTO products (sku, name, price, stock) VALUES
-('PROD-001', 'สมาร์ทโฟน OPPO A60', 5990.00, 150),
-('PROD-002', 'หูฟัง OPPO Enco Air4', 1290.00, 300),
-('PROD-003', 'เคส OPPO A60 ใส', 290.00, 500),
+('PROD-001', 'สมาร์ทโฟน', 5990.00, 150),
+('PROD-002', 'หูฟังไร้สาย', 1290.00, 300),
+('PROD-003', 'เคสใส', 290.00, 500),
 ('PROD-004', 'สาย USB-C 1m', 190.00, 800),
 ('PROD-005', 'แบตสำรอง 10000mAh', 690.00, 200);
